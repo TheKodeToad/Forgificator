@@ -141,9 +141,6 @@ public class Main {
 	}
 
 	private static LaunchParams prepare(Config config) throws IOException, InterruptedException {
-		// NOTE: Forge installer breaks if this file doesn't exist
-		// we don't actually read anything back from here
-
 		Gson gson = new Gson();
 
 		VersionFile forgeVersion;
@@ -272,6 +269,8 @@ public class Main {
 			.or(() -> findJavaExe())
 			.orElseThrow(() -> new UnsupportedOperationException("Cannot launch Java processes - Java executable not found"));
 
+		// NOTE: Forge installer breaks if this file doesn't exist
+		// we don't actually read anything back from here
 		Files.write(dir.resolve("launcher_profiles.json"), "{\"profiles\":{}}".getBytes());
 
 		List<String> command = new ArrayList<>();
