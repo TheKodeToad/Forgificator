@@ -1,7 +1,6 @@
 # Jetbrains
 .idea/
-# I don't remember the rest off the top of my head
-# I hope that's enough ;)
+*.iml
 
 # Eclipse IDE
 .project
