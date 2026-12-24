@@ -20,15 +20,7 @@ public final class Agent {
 			throw new UnsupportedOperationException("Forgificator not loaded as an agent!");
 		}
 
-		JarFile file = null;
-		try {
-			file = new JarFile(new File(url.toURI()));
-			instrumentation.appendToSystemClassLoaderSearch(file);
-			file = null;
-		} finally {
-			if (file != null) {
-				file.close();
-			}
-		}
+		JarFile file = new JarFile(new File(url.toURI()));
+		instrumentation.appendToSystemClassLoaderSearch(file);
 	}
 }

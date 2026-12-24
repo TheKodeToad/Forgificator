@@ -25,7 +25,7 @@ final class Config {
 	}
 
 	public Config() {
-		debug = Boolean.getBoolean(SYSTEM_PROPERTIES_BASE + ".debug");
+		verbose = Boolean.getBoolean(SYSTEM_PROPERTIES_BASE + ".verbose");
 		librariesDir = Paths.get(requiredProperty("librariesDir"));
 		installerJarPath = Paths.get(requiredProperty("installerJarPath"));
 		installerJVMPath = property("installerJVMPath").map(Paths::get);
@@ -35,7 +35,7 @@ final class Config {
 		workDir = Paths.get(property("workDir").orElse(".forgificator"));
 	}
 
-	public final boolean debug;
+	public final boolean verbose;
 	public final Path librariesDir;
 	public final Path installerJarPath;
 	public final Optional<Path> installerJVMPath;

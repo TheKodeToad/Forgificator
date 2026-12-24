@@ -48,15 +48,20 @@ public class Main {
 	public static void main(String[] args) throws Throwable {
 		Config config = new Config();
 
-		if (config.debug) {
+		if (config.verbose) {
+			log("Verbose logging enabled!");
 			log("Using " + NAME + " v" + VERSION);
+			log("librariesDir = " + config.librariesDir);
+			log("installerJarPath = " + config.installerJarPath);
+			log("workDir = " + config.workDir);
 		}
 
 		LaunchParams params;
 		try {
 			params = prepare(config);
 		} catch (Throwable err) {
-			logError("Something went wrong trying to set up the mod loader! (" + NAME + " v" + VERSION + ")");
+			logError("Using " + NAME + " v" + VERSION);
+			logError("Something went wrong trying to set up the mod loader for this instance using " + config.installerJarPath.getFileName() + "!");
 			logError("Report issues (including an uploaded log!) to https://github.com/TheKodeToad/forgificator");
 			logError("Only report issues to NeoForge or Forge if you can reproduce them using their official installers!");
 			logError("Stack trace:");
@@ -65,7 +70,7 @@ public class Main {
 			return;
 		}
 
-		if (config.debug) {
+		if (config.verbose) {
 			if (params.classPath.length == 0) {
 				log("Launching " + params.mainClass + " with nothing added to classpath");
 			} else {
@@ -222,7 +227,7 @@ public class Main {
 
 				// NOTE: this check avoids an error if we already copied the same library (for example if the library is listed twice)
 				if (!Files.exists(dst)) {
-					if (config.debug) {
+					if (config.verbose) {
 						log("Copying already downloaded library from " + src + " to " + dst);
 					}
 					Files.copy(src, dst);
@@ -230,7 +235,7 @@ public class Main {
 			}
 		}
 
-		int exitCode = invokeInstaller(config.installerJarPath, fakeLauncherDir, config.installerJVMPath, config.installerJVMArgs);
+		int exitCode = invokeInstaller(config, fakeLauncherDir);
 		if (exitCode != 0) {
 			throw new IllegalStateException("Forge installer exited with non-zero exit code " + exitCode);
 		}
@@ -264,8 +269,8 @@ public class Main {
 		}
 	}
 
-	private static int invokeInstaller(Path installer, Path dir, Optional<Path> javaExeOverride, List<String> jvmArgs) throws IOException, InterruptedException {
-		Path javaExe = javaExeOverride
+	private static int invokeInstaller(Config config, Path dir) throws IOException, InterruptedException {
+		Path javaExe = config.installerJVMPath
 			.or(() -> findJavaExe())
 			.orElseThrow(() -> new UnsupportedOperationException("Cannot launch Java processes - Java executable not found"));
 
@@ -275,11 +280,15 @@ public class Main {
 
 		List<String> command = new ArrayList<>();
 		command.add(javaExe.toString());
-		command.addAll(jvmArgs);
+		command.addAll(config.installerJVMArgs);
 		command.add("-jar");
-		command.add(installer.toAbsolutePath().toString());
+		command.add(config.installerJarPath.toAbsolutePath().toString());
 		command.add("--installClient");
 		command.add(dir.toAbsolutePath().toString());
+
+		if (config.verbose) {
+			log("Running installer using " + command);
+		}
 
 		try {
 			System.out.println("##########################");
@@ -291,9 +300,9 @@ public class Main {
 					.directory(dir.toFile())
 					.inheritIO()
 					.start();
-			} catch (Throwable ignored) {
-				System.out.println("Process didn't start: " + ignored.toString());
-				throw ignored;
+			} catch (Throwable err) {
+				System.out.println("(process failed to start)");
+				throw err;
 			}
 
 			int result = proc.waitFor();
