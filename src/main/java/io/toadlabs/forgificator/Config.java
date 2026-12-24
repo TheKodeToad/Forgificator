@@ -29,9 +29,8 @@ final class Config {
 		librariesDir = Paths.get(requiredProperty("librariesDir"));
 		installerJarPath = Paths.get(requiredProperty("installerJarPath"));
 		installerJVMPath = property("installerJVMPath").map(Paths::get);
-		installerJVMArgs = property("installerJVMArgs")
-			.map((x) -> Arrays.asList(x.split(" ")))
-			.orElse(Collections.emptyList());
+		installerJVMArgs = property("installerJVMArgs").map((x) -> Arrays.asList(x.split(" ")))
+				.orElse(Collections.emptyList());
 		workDir = Paths.get(property("workDir").orElse(".forgificator"));
 	}
 

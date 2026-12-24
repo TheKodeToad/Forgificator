@@ -17,6 +17,7 @@ final class VersionFile {
 		static class Downloads {
 			Artifact artifact;
 		}
+
 		Downloads downloads;
 	}
 }

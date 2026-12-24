@@ -61,9 +61,11 @@ public class Main {
 			params = prepare(config);
 		} catch (Throwable err) {
 			logError("Using " + NAME + " v" + VERSION);
-			logError("Something went wrong trying to set up the mod loader for this instance using " + config.installerJarPath.getFileName() + "!");
+			logError("Something went wrong trying to set up the mod loader for this instance using "
+					+ config.installerJarPath.getFileName() + "!");
 			logError("Report issues (including an uploaded log!) to https://github.com/TheKodeToad/forgificator");
-			logError("Only report issues to NeoForge or Forge if you can reproduce them using their official installers!");
+			logError(
+					"Only report issues to NeoForge or Forge if you can reproduce them using their official installers!");
 			logError("Stack trace:");
 			err.printStackTrace();
 			System.exit(1);
@@ -139,7 +141,8 @@ public class Main {
 		}
 
 		if (!badLibs.isEmpty()) {
-			return Optional.of("modified libraries:\n" + String.join("\n", badLibs.stream().map((x) -> "- " + x).toArray(String[]::new)));
+			return Optional.of("modified libraries:\n"
+					+ String.join("\n", badLibs.stream().map((x) -> "- " + x).toArray(String[]::new)));
 		}
 
 		return Optional.empty();
@@ -151,24 +154,19 @@ public class Main {
 		VersionFile forgeVersion;
 		try (JarFile installerJar = new JarFile(config.installerJarPath.toFile())) {
 			JarEntry entry = installerJar.getJarEntry("version.json");
-			try (InputStreamReader versionInput = new InputStreamReader(installerJar.getInputStream(entry), StandardCharsets.UTF_8)) {
+			try (InputStreamReader versionInput = new InputStreamReader(installerJar.getInputStream(entry),
+					StandardCharsets.UTF_8)) {
 				forgeVersion = gson.fromJson(versionInput, VersionFile.class);
 			}
 		}
 
-		List<Artifact> artifacts = forgeVersion.libraries
-			.stream()
-			.filter((x) -> x.downloads != null && x.downloads.artifact != null)
-			.map((x) -> x.downloads.artifact)
-			.collect(Collectors.toList());
-		List<Artifact> downloadableArtifacts = artifacts
-			.stream()
-			.filter((x) -> !x.url.isEmpty())
-			.collect(Collectors.toList());
-		List<Artifact> undownloadableClasspath = artifacts
-			.stream()
-			.filter((x) -> x.url.isEmpty())
-			.collect(Collectors.toList());
+		List<Artifact> artifacts = forgeVersion.libraries.stream()
+				.filter((x) -> x.downloads != null && x.downloads.artifact != null).map((x) -> x.downloads.artifact)
+				.collect(Collectors.toList());
+		List<Artifact> downloadableArtifacts = artifacts.stream().filter((x) -> !x.url.isEmpty())
+				.collect(Collectors.toList());
+		List<Artifact> undownloadableClasspath = artifacts.stream().filter((x) -> x.url.isEmpty())
+				.collect(Collectors.toList());
 
 		Files.createDirectories(config.workDir);
 
@@ -192,7 +190,7 @@ public class Main {
 				install(config, downloadableArtifacts, fakeLauncherDir, expectedOutputsPath);
 			} finally {
 				try {
-					for (Path file : (Iterable<Path>)Files.walk(fakeLauncherDir)::iterator) {
+					for (Path file : (Iterable<Path>) Files.walk(fakeLauncherDir)::iterator) {
 						if (Files.isRegularFile(file)) {
 							Files.delete(file);
 						}
@@ -216,8 +214,8 @@ public class Main {
 		return result;
 	}
 
-	private static void install(Config config, List<Artifact> downloadableArtifacts, Path fakeLauncherDir, Path expectedOutputsPath)
-			throws IOException, InterruptedException {
+	private static void install(Config config, List<Artifact> downloadableArtifacts, Path fakeLauncherDir,
+			Path expectedOutputsPath) throws IOException, InterruptedException {
 		Path fakeLibs = fakeLauncherDir.resolve("libraries");
 
 		Set<String> downloadablePaths = new HashSet<>();
@@ -230,7 +228,8 @@ public class Main {
 				Path dst = fakeLibs.resolve(artifact.path);
 				Files.createDirectories(dst.getParent());
 
-				// NOTE: this check avoids an error if we already copied the same library (for example if the library is listed twice)
+				// NOTE: this check avoids an error if we already copied the same library (for
+				// example if the library is listed twice)
 				if (!Files.exists(dst)) {
 					if (config.verbose) {
 						log("Copying already downloaded library from " + src + " to " + dst);
@@ -249,7 +248,7 @@ public class Main {
 		newOutputs.installer = byteArrayToHex(sha1sum(Files.readAllBytes(config.installerJarPath)));
 		newOutputs.libs = new HashMap<>();
 
-		for (Path src : (Iterable<Path>)Files.walk(fakeLibs)::iterator) {
+		for (Path src : (Iterable<Path>) Files.walk(fakeLibs)::iterator) {
 			if (!Files.isRegularFile(src)) {
 				continue;
 			}
@@ -270,15 +269,13 @@ public class Main {
 		}
 
 		try (Writer writer = Files.newBufferedWriter(expectedOutputsPath, StandardCharsets.UTF_8)) {
-			 gson.toJson(newOutputs, writer);
+			gson.toJson(newOutputs, writer);
 		}
 	}
 
 	private static int invokeInstaller(Config config, Path dir) throws IOException, InterruptedException {
-		Path javaExe = config.installerJVMPath
-			.orElseGet(() ->
-				findJavaExe().orElseThrow(() -> new UnsupportedOperationException("Cannot launch Java processes - Java executable not found"))
-			);
+		Path javaExe = config.installerJVMPath.orElseGet(() -> findJavaExe().orElseThrow(
+				() -> new UnsupportedOperationException("Cannot launch Java processes - Java executable not found")));
 
 		// NOTE: Forge installer breaks if this file doesn't exist
 		// we don't actually read anything back from here
@@ -302,10 +299,7 @@ public class Main {
 			System.out.println("##########################");
 			Process proc;
 			try {
-				proc = new ProcessBuilder(command)
-					.directory(dir.toFile())
-					.inheritIO()
-					.start();
+				proc = new ProcessBuilder(command).directory(dir.toFile()).inheritIO().start();
 			} catch (Throwable err) {
 				System.out.println("(process failed to start)");
 				throw err;
@@ -338,7 +332,7 @@ public class Main {
 
 	private static Optional<Path> findJavaExe() {
 		Path javaBin = Paths.get(System.getProperty("java.home"), "bin").toAbsolutePath();
-		for (String fileName : new String[] {"java.exe", "java"}) {
+		for (String fileName : new String[] { "java.exe", "java" }) {
 			Path candidate = javaBin.resolve(fileName);
 			if (Files.exists(candidate)) {
 				return Optional.of(candidate);
@@ -348,11 +342,8 @@ public class Main {
 	}
 
 	private static void invokeMainClass(Class<?> clazz, String[] args) throws Throwable {
-		MethodHandle main = MethodHandles.lookup().findStatic(
-			clazz,
-			"main",
-			MethodType.methodType(void.class, String[].class)
-		);
+		MethodHandle main = MethodHandles.lookup().findStatic(clazz, "main",
+				MethodType.methodType(void.class, String[].class));
 
 		main.invokeExact(args);
 	}
