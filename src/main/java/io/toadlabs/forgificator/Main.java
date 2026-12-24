@@ -191,10 +191,15 @@ public class Main {
 			try {
 				install(config, downloadableArtifacts, fakeLauncherDir, expectedOutputsPath);
 			} finally {
-				for (Path file : (Iterable<Path>)Files.walk(fakeLauncherDir)::iterator) {
-					if (Files.isRegularFile(file)) {
-						Files.delete(file);
+				try {
+					for (Path file : (Iterable<Path>)Files.walk(fakeLauncherDir)::iterator) {
+						if (Files.isRegularFile(file)) {
+							Files.delete(file);
+						}
 					}
+				} catch (IOException err) {
+					logError("Failed to clean up temporary install files at " + fakeLauncherDir + ":");
+					err.printStackTrace();
 				}
 			}
 		}
