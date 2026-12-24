@@ -271,8 +271,9 @@ public class Main {
 
 	private static int invokeInstaller(Config config, Path dir) throws IOException, InterruptedException {
 		Path javaExe = config.installerJVMPath
-			.or(() -> findJavaExe())
-			.orElseThrow(() -> new UnsupportedOperationException("Cannot launch Java processes - Java executable not found"));
+			.orElseGet(() ->
+				findJavaExe().orElseThrow(() -> new UnsupportedOperationException("Cannot launch Java processes - Java executable not found"))
+			);
 
 		// NOTE: Forge installer breaks if this file doesn't exist
 		// we don't actually read anything back from here
