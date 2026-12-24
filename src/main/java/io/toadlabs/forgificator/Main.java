@@ -18,7 +18,6 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -65,17 +64,6 @@ public class Main {
 			System.exit(1);
 			return;
 		}
-
-
-		// NOTE: I'm not sure why this is needed but ForgeWrapper does something similar
-		// hide ourselves from https://github.com/McModLauncher/bootstraplauncher and https://github.com/MinecraftForge/Bootstrap
-		// the latter doesn't support ignoreList
-//		Path self = Paths.get(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-//		String filteredClassPath = Arrays.stream(System.getProperty("java.class.path", "")
-//			.split(File.pathSeparator))
-//			.filter((entry) -> !entry.endsWith("NewLaunch.jar"))
-//			.collect(Collectors.joining(File.pathSeparator));
-//		System.setProperty("java.class.path", filteredClassPath);
 
 		if (config.debug) {
 			if (params.classPath.length == 0) {
@@ -206,10 +194,6 @@ public class Main {
 						Files.delete(file);
 					}
 				}
-			}
-		} else {
-			if (config.debug) {
-
 			}
 		}
 
