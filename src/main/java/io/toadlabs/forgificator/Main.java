@@ -52,8 +52,8 @@ public class Main {
 			log("Verbose logging enabled!");
 			log("Using " + NAME + " v" + VERSION);
 			log("librariesDir = " + config.librariesDir);
+			log("cacheDir = " + config.cacheDir);
 			log("installerJarPath = " + config.installerJarPath);
-			log("workDir = " + config.workDir);
 		}
 
 		LaunchParams params;
@@ -168,9 +168,9 @@ public class Main {
 		List<Artifact> undownloadableClasspath = artifacts.stream().filter((x) -> x.url.isEmpty())
 				.collect(Collectors.toList());
 
-		Files.createDirectories(config.workDir);
+		Files.createDirectories(config.cacheDir);
 
-		Path expectedOutputsPath = config.workDir.resolve("expected_outputs.json");
+		Path expectedOutputsPath = config.cacheDir.resolve(config.installerJarPath.getFileName() + ".expected-outputs.json");
 
 		ExpectedOutputs prevOutputs = new ExpectedOutputs();
 		try {

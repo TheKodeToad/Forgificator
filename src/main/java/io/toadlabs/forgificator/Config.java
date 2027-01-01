@@ -27,17 +27,17 @@ final class Config {
 	public Config() {
 		verbose = Boolean.getBoolean(SYSTEM_PROPERTIES_BASE + ".verbose");
 		librariesDir = Paths.get(requiredProperty("librariesDir"));
+		cacheDir = property("cacheDir").map(Paths::get).orElse(librariesDir.resolve(".forgificator-cache"));
 		installerJarPath = Paths.get(requiredProperty("installerJarPath"));
 		installerJVMPath = property("installerJVMPath").map(Paths::get);
 		installerJVMArgs = property("installerJVMArgs").map((x) -> Arrays.asList(x.split(" ")))
 				.orElse(Collections.emptyList());
-		workDir = Paths.get(property("workDir").orElse(".forgificator"));
 	}
 
 	public final boolean verbose;
 	public final Path librariesDir;
+	public final Path cacheDir;
 	public final Path installerJarPath;
 	public final Optional<Path> installerJVMPath;
 	public final List<String> installerJVMArgs;
-	public final Path workDir;
 }
